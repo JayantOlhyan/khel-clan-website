@@ -1,3 +1,4 @@
+import { cityName, fits } from "./india";
 import { useClock } from "./clock";
 import { useState } from "react";
 import {
@@ -115,7 +116,7 @@ export function Directory() {
   const { city, sport } = useParams();
   const [p, set] = useSearchParams();
   const state = useClub();
-  const all = state.games;
+  const all = state.games.filter((g) => city || fits(g, state.place));
   const [geo, setGeo] = useState("");
   const [pos, locate] = useState<number[]>();
   const field = (key: string, value: string) => {
@@ -170,7 +171,10 @@ export function Directory() {
   const areas = [...new Set(all.flatMap((g) => [g.area, g.city]))].sort();
   return (
     <section className="kc-wrap kc-page">
-      <div className="kc-kicker">Match finder · Times in IST</div>
+      <div className="kc-kicker">
+        Match finder · Times in IST ·{" "}
+        <Link to="/regions">{city || cityName(state.place)} ↗</Link>
+      </div>
       <h1>
         {sport ? sport + " games" : "Find a game"}
         {city ? " in " + city : ""}
@@ -303,8 +307,17 @@ export function Directory() {
         <Cards games={matches} />
       ) : (
         <div className="kc-panel">
-          No games match these filters. <Link to="/games/create">Host one</Link>{" "}
-          or <Link to="/games">browse all games</Link>.
+          No games match these filters.{" "}
+          <Link
+            to={
+              "/regions?" +
+              new URLSearchParams({ sport: active, ...(city ? { city } : {}) })
+            }
+          >
+            Request a local game
+          </Link>
+          , <Link to="/games/create">Host one</Link> or{" "}
+          <Link to="/regions">change region</Link>.
         </div>
       )}
     </section>
@@ -608,7 +621,7 @@ export function Editor() {
               name="area"
               maxLength={48}
               required
-              defaultValue={g?.area || club.profile.area}
+              defaultValue={g?.area || club.place.locality || club.profile.area}
             />
           </label>
           <label>
@@ -617,7 +630,7 @@ export function Editor() {
               name="city"
               maxLength={48}
               required
-              defaultValue={g?.city || "Delhi"}
+              defaultValue={g?.city || club.place.city || "Delhi"}
             />
           </label>
           <label>

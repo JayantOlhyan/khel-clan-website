@@ -1,0 +1,765 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&display=swap");
+.kc .fl {
+  --night: #071f18;
+  --grass: #146443;
+  --paper: #f6f5ed;
+  --acid: #cefc40;
+  background: var(--paper);
+  color: var(--night);
+  font-size: 17px;
+}
+.fl section {
+  scroll-margin-top: 65px;
+}
+.kc .fl h1,
+.kc .fl h2,
+.kc .field-region h1 {
+  font:
+    800 clamp(54px, 6.65vw, 110px)/0.93 "Barlow Condensed",
+    Impact,
+    "Arial Narrow",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  text-wrap: initial;
+  margin: 22px 0;
+}
+.kc .fl h1 {
+  font-size: clamp(90px, 10.4vw, 180px);
+  line-height: 0.89;
+  margin: 24px 0;
+}
+.kc .fl h3 {
+  font-size: clamp(23px, 2.1vw, 36px);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.kc .fl em {
+  font-style: normal;
+  color: var(--grass);
+}
+.kc .fl p {
+  font-size: clamp(16px, 1.28vw, 21px);
+  max-width: 46ch;
+  margin: 20px 0 30px;
+}
+.fl small,
+.fl-base a,
+.fl-index a,
+.fl-fixture time,
+.fl-place {
+  font:
+    600 12px/1.5 "JetBrains Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.fl small {
+  display: inline-block;
+}
+.fl-section {
+  padding-block: clamp(75px, 8vw, 145px);
+}
+.fl-hero,
+.fl-story,
+.fl-sports,
+.fl-event,
+.fl-dark {
+  background: var(--night);
+  color: white;
+  position: relative;
+  isolation: isolate;
+}
+.fl-hero,
+.fl-sports,
+.fl-story {
+  overflow: clip;
+}
+.fl-hero > img,
+.fl-story > img,
+.fl-sports > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 64% 50%;
+  z-index: -2;
+}
+.fl-hero:before,
+.fl-story:before,
+.fl-sports:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #02130dbf, transparent 75%),
+    linear-gradient(0deg, #04130de6, transparent 25%);
+}
+.fl-hero .kc-wrap {
+  min-height: clamp(640px, calc(100svh - 113px), 1010px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  padding: 62px 0 95px;
+  position: relative;
+}
+.kc .fl :is(.fl-hero, .fl-story, .fl-sports, .fl-dark, .fl-event) em,
+.fl-hero small,
+.fl-dark small,
+.fl-event small,
+.fl-story small,
+.fl-sports small {
+  color: var(--acid);
+}
+.kc .fl :is(.fl-hero, .fl-story, .fl-sports, .fl-dark, .fl-event) p {
+  color: #eff4eb;
+}
+.kc .fl-hero p {
+  margin: 0 0 27px;
+  max-width: min(40ch, 48%);
+}
+.fl-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #ffffff70;
+  padding: 8px 0;
+  max-width: 90%;
+}
+.fl-place svg:first-child {
+  color: var(--acid);
+}
+.fl-actions,
+.fl-base,
+.fl-head,
+.fl-status,
+.fl-tear,
+.fl-arrows {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fl-base,
+.fl-head,
+.fl-status,
+.fl-tear {
+  justify-content: space-between;
+}
+.fl-base {
+  position: absolute;
+  bottom: 28px;
+  width: 100%;
+  left: 0;
+}
+.fl-base svg,
+.fl-actions svg {
+  margin-right: 4px;
+}
+.fl .kc-btn {
+  font-size: 16px;
+  padding: 17px 26px;
+  transition:
+    background 0.2s,
+    transform 0.25s;
+}
+.fl .kc-btn:hover svg,
+.fl-link:hover svg {
+  transform: translateX(4px);
+}
+.fl a svg {
+  transition: transform 0.25s;
+}
+.fl-index {
+  background: var(--acid);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.fl-index nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.fl-index a {
+  white-space: nowrap;
+  padding: 19px 0;
+  color: #071f18;
+}
+.fl-split {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+  gap: 8%;
+}
+.fl-stay {
+  position: sticky;
+  top: 120px;
+}
+.fl-towns > div:first-of-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+  margin-top: 25px;
+}
+.fl-towns button,
+.fl-service button,
+.fl-step button {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: clamp(17px, 1.6vw, 24px);
+  border-top: 1px solid #12392b40;
+  transition:
+    padding 0.24s,
+    background 0.24s;
+}
+.fl-towns button:is(:hover, [aria-pressed="true"]) {
+  background: var(--acid);
+  padding-inline: 10px;
+}
+.fl .fl-status {
+  background: #08291e;
+  color: white;
+  padding: 12px 18px;
+  font-size: 15px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.fl-status button {
+  font-size: 14px;
+  min-height: 36px;
+  color: var(--acid);
+  border: 0;
+  width: auto;
+}
+.fl .fl-status button:hover {
+  color: var(--night);
+}
+.fl-link {
+  display: inline-block;
+  border-bottom: 2px solid var(--grass);
+  padding: 0 0 6px;
+}
+.fl-head {
+  margin-bottom: 28px;
+}
+.fl-head h2 {
+  max-width: 82%;
+}
+.fl-fixture {
+  display: grid;
+  grid-template-columns: 1fr 2.3fr 1fr 26px;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 0;
+  border-top: 1px solid #ffffff40;
+  transition:
+    padding 0.25s,
+    background 0.25s;
+}
+.fl-fixture span,
+.fl-fixture time {
+  font-weight: 500;
+  font-size: 15px;
+  color: #cee0d6;
+}
+.fl-fixture div span {
+  display: block;
+  margin-top: 9px;
+}
+.fl-fixture svg {
+  color: var(--acid);
+}
+.fl .fl-fixture:hover {
+  padding-inline: 16px;
+  background: #12462f;
+  text-decoration: none;
+}
+.fl-empty {
+  border-top: 1px solid #ffffff40;
+  padding-top: 35px;
+}
+.fl-sports .kc-wrap {
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  position: relative;
+}
+.fl-sports:before {
+  background:
+    linear-gradient(90deg, #071910e6, #061b0ea8 44%, #081c1044),
+    linear-gradient(0deg, #06160d88, transparent);
+}
+.fl-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 20px 0 70px;
+}
+.fl-switch button {
+  color: white;
+  border-bottom: 3px solid transparent;
+}
+.fl-switch button[aria-pressed="true"] {
+  color: var(--acid);
+  border-color: var(--acid);
+}
+.fl-sportcopy {
+  margin-top: auto;
+}
+.fl-sportcopy p {
+  margin: 12px 0 26px;
+}
+.fl-arrows {
+  position: absolute;
+  bottom: 13%;
+  right: 0;
+}
+.fl-arrows button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid #ffffff90;
+}
+.fl-arrows button:hover {
+  background: var(--acid);
+  color: var(--night);
+}
+.fl-service button {
+  min-height: 90px;
+  font-size: clamp(22px, 2vw, 33px);
+  letter-spacing: -0.04em;
+}
+.fl-service button span,
+.fl-step button {
+  flex: 1;
+}
+.fl-service button[aria-expanded="true"] {
+  color: var(--grass);
+}
+.fl-service > div {
+  padding: 0 0 32px 33px;
+}
+.kc .fl-service p {
+  margin: 10px 0 16px;
+  font-size: 16px;
+}
+.fl-service p + p {
+  padding-left: 16px;
+  border-left: 3px solid #95c724;
+}
+.fl-service .fl-actions {
+  font-size: 15px;
+}
+.fl-lime {
+  background: var(--acid);
+}
+.fl-lime .fl-split {
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+}
+.fl-step button {
+  justify-content: flex-start;
+  letter-spacing: -0.025em;
+}
+.fl-step svg {
+  margin-left: auto;
+}
+.fl-step button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.kc .fl-step p {
+  margin: 0 0 24px 31px;
+  color: #19361f;
+  font-size: 16px;
+}
+.fl-stub {
+  background: var(--paper);
+  padding: 40px;
+  width: 90%;
+  justify-self: center;
+  box-shadow: 10px 12px #183a2725;
+  transform: rotate(3deg);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.fl-stub > div:first-of-type {
+  margin-top: 35px;
+  min-height: 260px;
+}
+.fl-stub strong {
+  font-size: clamp(34px, 4.3vw, 72px);
+  display: block;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.fl-tear {
+  position: relative;
+  padding: 32px 0 0;
+  border-top: 2px dashed #163c2c55;
+}
+.fl-tear:before,
+.fl-tear:after {
+  content: "";
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: var(--acid);
+  border-radius: 50%;
+  top: -21px;
+  left: -60px;
+}
+.fl-tear:after {
+  left: auto;
+  right: -60px;
+}
+.fl-story {
+  min-height: 90svh;
+  display: flex;
+  align-items: end;
+  padding: 12vw 0 6vw;
+}
+.fl-story:before {
+  background:
+    linear-gradient(0deg, #051b16fa, transparent 80%),
+    linear-gradient(90deg, #04251499, transparent 70%);
+}
+.fl-story img {
+  object-position: 50% 36%;
+}
+.fl-board {
+  background: #124c38;
+  color: white;
+  padding: clamp(24px, 4vw, 62px);
+  position: relative;
+  overflow: hidden;
+}
+.fl-board > small,
+.fl-board > a {
+  color: var(--acid);
+  display: block;
+  margin-bottom: 18px;
+}
+.fl-board > a {
+  margin: 32px 0 0;
+}
+.fl-board > div {
+  border-bottom: 1px solid #ffffff44;
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.fl-board:after {
+  content: "";
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 2px solid #ffffff20;
+  position: absolute;
+  top: -90px;
+  right: -90px;
+  box-shadow:
+    0 0 0 20px #ffffff09,
+    0 0 0 40px #ffffff09;
+  pointer-events: none;
+}
+.fl-event {
+  background:
+    repeating-radial-gradient(
+      ellipse 36% 115% at 104% 70%,
+      transparent 0 34px,
+      #b3ff422e 35px 36px,
+      transparent 37px 57px
+    ),
+    #0a3729;
+}
+.fl-event:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #09281d 25%, #09281dec 48%, transparent);
+  z-index: -1;
+}
+.fl-event h2 {
+  max-width: 14ch;
+}
+.fl details summary {
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.35;
+  padding: 6px 0;
+}
+.fl-close {
+  background: var(--acid);
+  text-align: center;
+}
+.kc .fl-close p {
+  margin: 22px auto 32px;
+  color: var(--night);
+}
+.fl-close .kc-btn {
+  margin: auto;
+  background: var(--night);
+  color: white;
+}
+.field-region-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: start;
+}
+.field-region .kc-grid {
+  grid-template-columns: 1fr;
+}
+.field-region-grid form {
+  min-width: 0;
+}
+.field-local {
+  min-width: 0;
+  padding-top: 32px;
+}
+.field-local h3 {
+  margin-top: 38px;
+}
+.field-region .kc-panel h2 {
+  font-size: 30px;
+}
+.field-region .kc-panel p {
+  margin: 0;
+}
+@media (min-width: 1001px) and (max-width: 1150px) {
+  .kc .kc-nav nav,
+  .kc .kc-actions {
+    gap: 13px;
+  }
+}
+@media (max-width: 880px) {
+  .fl-split,
+  .fl-lime .fl-split,
+  .field-region-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .fl-stay {
+    position: static;
+  }
+  .fl-stub {
+    max-width: 470px;
+  }
+  .fl-head h2 {
+    max-width: 100%;
+  }
+  .fl-head {
+    gap: 0;
+  }
+  .fl-fixture {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .fl-fixture div {
+    grid-row: 2;
+  }
+  .fl-fixture > span {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .fl-fixture svg {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .fl-arrows {
+    position: static;
+    margin-top: 25px;
+  }
+  .fl-switch {
+    margin-bottom: 46px;
+  }
+  .fl-story {
+    padding-top: 320px;
+    padding-bottom: 55px;
+  }
+  .fl-hero .kc-wrap {
+    min-height: 720px;
+  }
+  .kc .fl h1 {
+    font-size: clamp(66px, 11.5vw, 96px);
+  }
+}
+@media (max-width: 720px) {
+  .kc .fl {
+    font-size: 16px;
+  }
+  .fl section {
+    scroll-margin-top: 120px;
+  }
+  .fl-index {
+    position: static;
+  }
+  .fl-index nav {
+    gap: 24px;
+  }
+  .fl-index a,
+  .fl small,
+  .fl-place,
+  .fl-base a {
+    font-size: 11px;
+  }
+  .fl-hero .kc-wrap {
+    justify-content: end;
+    padding: 200px 0 70px;
+    min-height: clamp(615px, 86svh, 755px);
+  }
+  .fl-hero > img {
+    object-position: 76% top;
+    height: 78%;
+  }
+  .fl-hero:before {
+    background:
+      linear-gradient(0deg, #061b14 23%, #061b14c2 46%, transparent 78%),
+      linear-gradient(90deg, #061b1444, transparent);
+  }
+  .kc .fl h1 {
+    font-size: clamp(64px, 17vw, 100px);
+    margin: 12px 0 18px;
+  }
+  .kc .fl-hero p {
+    max-width: 36ch;
+    margin-bottom: 20px;
+  }
+  .fl-base {
+    bottom: 20px;
+  }
+  .fl-actions {
+    gap: 12px;
+  }
+  .fl .kc-btn {
+    padding: 13px 16px;
+    font-size: 14px;
+  }
+  .fl-section {
+    padding-block: 62px;
+  }
+  .fl-towns > div:first-of-type {
+    gap: 0 15px;
+  }
+  .fl-towns button {
+    font-size: 16px;
+    min-height: 54px;
+  }
+  .fl-service button {
+    min-height: 76px;
+    font-size: 21px;
+  }
+  .fl-service > div {
+    padding-left: 0;
+  }
+  .fl-story:before {
+    background: linear-gradient(0deg, #071f18 21%, transparent 88%);
+  }
+  .fl-story > img {
+    height: 75%;
+    object-position: 36% 30%;
+  }
+  .fl-stub {
+    padding: 24px;
+    transform: rotate(1.5deg);
+    width: 96%;
+  }
+  .fl-stub > div:first-of-type {
+    min-height: 215px;
+  }
+  .fl-tear:before {
+    left: -44px;
+  }
+  .fl-tear:after {
+    right: -44px;
+  }
+  .fl-switch {
+    gap: 4px 18px;
+  }
+  .fl-switch button {
+    font-size: 15px;
+  }
+  .fl-sports .kc-wrap {
+    min-height: 690px;
+  }
+  .kc .fl-sportcopy h2 {
+    font-size: clamp(40px, 12vw, 65px);
+  }
+  .fl-event:before {
+    background: #041d15ae;
+  }
+  .fl .fl-status button {
+    min-height: 35px;
+  }
+  .field-region-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .field-region-grid > * {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fl-watch {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 0.6s,
+      translate 0.7s cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  .fl-watch.fl-in {
+    opacity: 1;
+    translate: none;
+  }
+  .fl-sportcopy,
+  .fl-stub > div:first-of-type,
+  .fl-service > div:not([hidden]),
+  .fl-step p {
+    animation: fl-up 0.4s ease-out;
+  }
+  .fl-sports > img {
+    animation: fl-focus 0.65s ease-out;
+  }
+  @keyframes fl-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes fl-focus {
+    from {
+      opacity: 0.45;
+      transform: scale(1.04);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .fl-story img,
+    .fl-hero > img {
+      animation: fl-pan linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes fl-pan {
+      from {
+        transform: scale(1.07) translateY(-3%);
+      }
+      to {
+        transform: scale(1.07) translateY(3%);
+      }
+    }
+  }
+}

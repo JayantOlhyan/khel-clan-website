@@ -247,6 +247,8 @@ export type Group = {
 };
 type Profile = { name: string; area: string; sport: string; level: string };
 export type State = {
+  place: import("./india").Place;
+  interest: string;
   games: Match[];
   profile: Profile;
   saved: string[];
@@ -263,6 +265,8 @@ export type State = {
 function initial(): State {
   return {
     games: sampleGames(),
+    place: { city: "", state: "", locality: "" },
+    interest: "",
     profile: { name: "", area: "", sport: "Football", level: "All levels" },
     saved: [],
     joined: [],

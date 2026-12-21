@@ -19,6 +19,7 @@ import {
   UserRound,
   ArrowUpRight,
 } from "lucide-react";
+import Region from "./club/Region";
 import Home from "./club/Home";
 import { Directory, Details, Editor, Manage, Missing } from "./club/Games";
 import { Account, Dashboard, GroupForm, Collection } from "./club/Community";
@@ -28,6 +29,9 @@ import { transient, useClub } from "./club/model";
 import "./club/style.css";
 const menus: Record<string, Record<string, string>> = {
   Play: {
+    regions: "Your region",
+    "/#services": "Services",
+    "/#experience": "Match day",
     games: "Find games",
     "games/create": "Host a game",
     sports: "Sports",
@@ -78,7 +82,7 @@ function Links() {
         <div key={title}>
           <h3>{title}</h3>
           {Object.entries(links).map(([url, label]) => (
-            <Link to={"/" + url} key={url}>
+            <Link to={url.startsWith("/") ? url : "/" + url} key={url}>
               {label}
             </Link>
           ))}
@@ -142,7 +146,7 @@ function Shell() {
       "Pickup sports";
     document.title =
       loc.pathname === "/"
-        ? "KhelClan · Find pickup games in Delhi NCR"
+        ? "KhelClan · Local sports across India"
         : title + " · KhelClan";
     document
       .querySelector("link[rel=canonical]")
@@ -160,7 +164,7 @@ function Shell() {
               g.area +
               " · Sample game in the KhelClan preview."
           : pages[loc.pathname]?.[1] ||
-              "Explore local pickup sports, teams and venues around Delhi NCR in the KhelClan preview.",
+              "Explore local pickup sports, teams and venues across India in the KhelClan preview.",
       );
   }, [loc.pathname, g]);
   return (
@@ -182,7 +186,9 @@ function Shell() {
         <div className="kc-wrap kc-nav">
           <Logo />
           <nav>
-            {["Games", "Groups", "Venues", "Sports"].map((x) => (
+            <Link to="/#services">Services</Link>
+            <Link to="/regions">Regions</Link>
+            {["Games", "Groups", "Venues"].map((x) => (
               <NavLink key={x} to={"/" + x.toLowerCase()}>
                 {x}
               </NavLink>
@@ -224,6 +230,8 @@ function Shell() {
         <Boundary key={loc.pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="regions" element={<Region />} />
+            <Route path="services" element={<Home />} />
             {[
               "games",
               "play",

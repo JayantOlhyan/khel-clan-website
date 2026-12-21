@@ -1,3 +1,4 @@
+import { fits, cityName, norm } from "./india";
 import { useClock } from "./clock";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -52,7 +53,7 @@ function catalogue(s: State): Record<string, Group[]> {
     sports: sports.map((name, i) => ({
       name,
       id: slug(name),
-      area: "Delhi NCR",
+      area: cityName(s.place),
       sport: name,
       description: routines[i],
     })),
@@ -101,6 +102,15 @@ export function Collection() {
   const shown = data.filter(
     (x) =>
       (!sport || sport === x.sport) &&
+      (kind === "sports" ||
+        !s.place.city ||
+        [s.place.city, s.place.locality]
+          .filter(Boolean)
+          .every(
+            (part) =>
+              x.area.split(",").some((v) => norm(v) === norm(part)) ||
+              (norm(part) === "delhi" && x.area === "Dwarka"),
+          )) &&
       [x.name, x.area, x.sport]
         .join(" ")
         .toLowerCase()
@@ -109,7 +119,9 @@ export function Collection() {
   if (!item)
     return (
       <section className="kc-wrap kc-page">
-        <div className="kc-kicker">Explore · Delhi NCR</div>
+        <div className="kc-kicker">
+          Explore · <Link to="/regions">{cityName(s.place)} ↗</Link>
+        </div>
         <h1 className="capitalize">{kind}</h1>
         <div className="kc-toolbar">
           <input
@@ -136,7 +148,12 @@ export function Collection() {
             </Link>
           )}
         </div>
-        {!shown.length && <p>No matches. Try another area or sport.</p>}
+        {!shown.length && (
+          <p>
+            No matching examples here.{" "}
+            <Link to="/regions">Change region or prepare a request →</Link>
+          </p>
+        )}
         <div className="kc-grid">
           {shown.map((x) => (
             <article className="kc-card" key={x.id}>
@@ -161,6 +178,7 @@ export function Collection() {
     (g) =>
       !g.cancelled &&
       epoch(g) > now &&
+      fits(g, s.place) &&
       (kind === "venues"
         ? g.venue === item.name && item.area === g.area + ", " + g.city
         : g.sport === item.sport),
@@ -264,7 +282,14 @@ export function GroupForm() {
         </label>
         <label>
           Area
-          <input required name="area" maxLength={40} />
+          <input
+            required
+            name="area"
+            defaultValue={[s.place.locality, s.place.city]
+              .filter(Boolean)
+              .join(", ")}
+            maxLength={100}
+          />
         </label>
         <label>
           Sport
@@ -435,7 +460,7 @@ export function Dashboard() {
           <h2>Updates</h2>
           {s.reminders &&
             [...playing, ...hosting]
-              .filter((g) => epoch(g) > now && !g.cancelled)
+              .filter((g) => epoch(g) > now && fits(g, s.place) && !g.cancelled)
               .map((g) => (
                 <p key={g.id}>
                   <Link to={"/games/" + g.id}>{g.title}</Link> ·{" "}

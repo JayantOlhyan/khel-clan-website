@@ -1,7 +1,7 @@
 export const pages: Record<string, [string, string]> = {
   "/about": [
     "About KhelClan",
-    "KhelClan brings local players together for pickup sports. Explore sample games around Delhi NCR or try running a game as a host.",
+    "KhelClan brings local players together for pickup sports. We plan local sessions across India around player demand, hosts and available venues. Delhi NCR has sample games. Other towns can prepare a request.",
   ],
   "/how-it-works": [
     "How to play",
@@ -17,7 +17,7 @@ export const pages: Record<string, [string, string]> = {
   ],
   "/privacy": [
     "Preview privacy",
-    "Profile preferences, games, attendance and saved items live in this browser. Reset preview in Preferences to remove them. Location is optional and used in memory to sort results. Fonts and sports photos load from Google and Unsplash.",
+    "Location preferences, saved requests, games, attendance and saved items live in this browser. Reset preview in Preferences to remove them. Location is optional and used in memory to sort results. Fonts and sports photos load from Google and Unsplash.",
   ],
   "/terms": [
     "Preview terms",

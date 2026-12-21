@@ -3,8 +3,10 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { blogPosts } from "../data/blogPosts";
 import { Missing } from "./Games";
 import { useClub, sports, people, when } from "./model";
+import { conditions, cityName } from "./india";
 import { pages, forms } from "./content";
 export function Draft() {
+  const place = useClub((s) => s.place);
   const path = useLocation().pathname,
     [text, set] = useState(""),
     [copied, copy] = useState(false);
@@ -39,6 +41,14 @@ export function Draft() {
       >
         {path === "/corporate" ? (
           <>
+            <label>
+              City and area
+              <input
+                name="Location"
+                required
+                defaultValue={place.city ? cityName(place) : ""}
+              />
+            </label>
             <label>
               Sport or event
               <input name="Event" required />
@@ -93,6 +103,25 @@ export function Info() {
       <div className="kc-kicker">KhelClan / Preview</div>
       <h1>{page[0]}</h1>
       <p>{page[1]}</p>
+      {path === "/terms" &&
+        conditions.map(([q, a, cta, url]) => (
+          <section key={q}>
+            <h2>{q}</h2>
+            <p>{a}</p>
+            {url !== path && <Link to={url}>{cta} ↗</Link>}
+          </section>
+        ))}
+      {path === "/about" && (
+        <>
+          <Link to="/#services">Explore services →</Link>
+          <p>
+            <Link to="/regions">Bring KhelClan to your city →</Link>
+          </p>
+        </>
+      )}
+      {path === "/how-it-works" && (
+        <Link to="/#experience">Walk through match day →</Link>
+      )}
       {["/faq", "/help"].includes(path) &&
         [
           ["Can I reserve a real spot?", "No. All changes are local previews."],
