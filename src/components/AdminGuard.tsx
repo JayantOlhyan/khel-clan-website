@@ -1,18 +1,54 @@
 import React, { useEffect, useState } from 'react';
-import { onIdTokenChanged } from 'firebase/auth';
 import { ShieldAlert } from 'lucide-react';
 import SystemState from './SystemState';
-import { auth } from '../lib/firebase';
 
 // Admin access requires a Firebase custom claim `admin: true` (set server-side).
 export default function AdminGuard({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
-  useEffect(() => onIdTokenChanged(auth, async (u) => {
-    setIsAdmin(u ? (await u.getIdTokenResult()).claims.admin === true : false);
-  }), []);
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    let revision = 0;
 
-  if (isAdmin === null) return null;
+    // Only admin routes need Firebase. Missing configuration must deny
+    // access without preventing the public application from starting.
+    async function subscribe() {
+      if (!import.meta.env.VITE_FIREBASE_API_KEY) {
+        setIsAdmin(false);
+        return;
+      }
+      const [{ auth }, { onIdTokenChanged }] = await Promise.all([
+        import('../lib/firebase'),
+        import('firebase/auth'),
+      ]);
+      if (!active) return;
+      unsubscribe = onIdTokenChanged(auth, async (user) => {
+        const current = ++revision;
+        setIsAdmin(user ? null : false);
+        if (!user) return;
+        try {
+          const token = await user.getIdTokenResult();
+          if (active && current === revision) setIsAdmin(token.claims.admin === true);
+        } catch {
+          if (active && current === revision) setIsAdmin(false);
+        }
+      }, () => {
+        revision++;
+        if (active) setIsAdmin(false);
+      });
+    }
+
+    subscribe().catch(() => {
+      if (active) setIsAdmin(false);
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  if (isAdmin === null) return <p role="status">Checking admin access…</p>;
 
   if (!isAdmin) {
     return (
