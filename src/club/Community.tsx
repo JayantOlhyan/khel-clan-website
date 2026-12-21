@@ -460,7 +460,7 @@ export function Dashboard() {
           <h2>Updates</h2>
           {s.reminders &&
             [...playing, ...hosting]
-              .filter((g) => epoch(g) > now && fits(g, s.place) && !g.cancelled)
+              .filter((g) => epoch(g) > now && !g.cancelled)
               .map((g) => (
                 <p key={g.id}>
                   <Link to={"/games/" + g.id}>{g.title}</Link> ·{" "}

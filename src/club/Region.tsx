@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { MapPin, ArrowRight, Copy } from "lucide-react";
 import {
   cityChoice,
@@ -7,7 +7,6 @@ import {
   states,
   india,
   popular,
-  stateOf,
   fits,
   norm,
 } from "./india";
@@ -17,6 +16,7 @@ import { Cards } from "./Games";
 export default function Region() {
   const s = useClub(),
     now = useClock();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const [place, setPlace] = useState(() =>
     params.get("city") ? cityChoice(params.get("city")!) : s.place,
@@ -48,17 +48,6 @@ export default function Region() {
   function valid() {
     if (!place.state || !place.city.trim()) {
       warn("Choose a state or union territory and enter a city.");
-      return false;
-    }
-    const expected = stateOf(place.city);
-    if (expected && expected !== place.state) {
-      warn(
-        "Check the state for " +
-          place.city +
-          ". The suggested city is in " +
-          expected +
-          ".",
-      );
       return false;
     }
     warn("");
@@ -189,7 +178,12 @@ export default function Region() {
                     locality: place.locality.trim(),
                   },
                 });
-                say("Area selected. Your game finder now uses this location.");
+                navigate(
+                  "/games" +
+                    (sport === "Other"
+                      ? ""
+                      : "?sport=" + encodeURIComponent(sport)),
+                );
               }
             }}
           >
@@ -207,6 +201,9 @@ export default function Region() {
           >
             Show all India
           </button>
+          {error && (!place.state || !place.city.trim()) && (
+            <p role="alert">{error}</p>
+          )}
           <h2>Bring a game here</h2>
           <p>
             Build a request to share with your local group. This preview cannot
@@ -254,7 +251,9 @@ export default function Region() {
             </select>
           </label>
           <button className="kc-btn">Save request on this device</button>
-          {error && <p role="alert">{error}</p>}
+          {error && place.state && !!place.city.trim() && (
+            <p role="alert">{error}</p>
+          )}
           <p role="status">{result}</p>
           {s.interest && (
             <>

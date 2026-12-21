@@ -178,7 +178,7 @@ export default function Home() {
             <a href="#regions">
               <ArrowDown /> Explore KhelClan
             </a>
-            <small>01 / 05 &nbsp; Football</small>
+            <small>Football &nbsp; / &nbsp; After dark</small>
           </div>
         </div>
       </section>

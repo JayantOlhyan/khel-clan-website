@@ -1,4 +1,4 @@
-import { cityName, fits } from "./india";
+import { cityName, fits, norm } from "./india";
 import { useClock } from "./clock";
 import { useState } from "react";
 import {
@@ -150,7 +150,7 @@ export function Directory() {
       (g) =>
         !g.cancelled &&
         epoch(g) > now &&
-        (!city || [slug(g.area), slug(g.city)].includes(city.toLowerCase())) &&
+        (!city || [norm(g.area), norm(g.city)].includes(norm(city))) &&
         (!area || g.area === area || g.city === area) &&
         (!active || slug(g.sport) === slug(active)) &&
         (!date || g.start.startsWith(date)) &&
@@ -223,15 +223,13 @@ export function Directory() {
             key={x}
             className={"kc-chip " + (slug(active) === slug(x) ? "active" : "")}
             to={
-              sport
-                ? "/games?" +
-                  new URLSearchParams({
-                    ...Object.fromEntries(p),
-                    sport: x,
-                    ...(city ? { q: city } : {}),
-                  })
-                : "?" +
-                  new URLSearchParams({ ...Object.fromEntries(p), sport: x })
+              (city
+                ? "/play/" + encodeURIComponent(city)
+                : sport
+                  ? "/games"
+                  : "") +
+              "?" +
+              new URLSearchParams({ ...Object.fromEntries(p), sport: x })
             }
           >
             {x || "All sports"}
