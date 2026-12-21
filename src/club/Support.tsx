@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { blogPosts } from "../data/blogPosts";
 import { Missing } from "./Games";
-import { useClub } from "./model";
+import { useClub, sports, people, when } from "./model";
 import { pages, forms } from "./content";
 export function Draft() {
   const path = useLocation().pathname,
@@ -168,54 +168,123 @@ export function Admin() {
 }
 export function Operations() {
   const s = useClub();
-  const [hidden, hide] = useState<string[]>([]);
-  const [queue, resolve] = useState([
-    "Venue pin needs review",
-    "Duplicate match listing",
-  ]);
+  const [section, setSection] = useState("Reports"),
+    [query, search] = useState(""),
+    [flags, flag] = useState<Record<string, boolean>>({}),
+    [history, record] = useState<string[]>([]);
+  const modules: Record<string, [string, string, string][]> = {
+    Reports: [
+      ["Venue pin needs review", "Location · Open", "Resolve"],
+      ["Duplicate match listing", "Game · Open", "Resolve"],
+    ],
+    Games: s.games.map((g) => [
+      g.title,
+      when(g) +
+        " · " +
+        (g.roster.length + Number(s.joined.includes(g.id))) +
+        "/" +
+        g.capacity +
+        " players",
+      "Hide",
+    ]),
+    Players: people.map((n) => [n, "Sample player", "Suspend"]),
+    Groups: [
+      ...s.groups.map((x) => x.name),
+      "Delhi Football Warriors",
+      "Smash Squad",
+      "Net Set Go",
+    ].map((n) => [n, "Group", "Hide"]),
+    Venues: s.games.map((g) => [g.venue, g.area + " · " + g.city, "Review"]),
+    Sports: sports.map((n) => [
+      n,
+      s.games.filter((g) => g.sport === n).length + " matches",
+      "Hide",
+    ]),
+    Content: blogPosts.map((x) => [x.title, x.date, "Archive"]),
+    Payments: [
+      ["Sample order 01", "₹120 · Pending verification", "Flag for review"],
+      ["Sample order 02", "₹180 · Refund requested", "Flag for review"],
+    ],
+    "Activity log": history.map((x) => [x, "This session", ""]),
+  };
+  const rows = modules[section];
   return (
     <section className="kc-wrap kc-page">
-      <div className="kc-kicker">Sample records only · Resets on exit</div>
+      <div className="kc-kicker">Sample records · Resets on exit</div>
       <h1>Operations preview</h1>
-      <p>
-        These controls affect this screen only. Production administration is
-        locked.
-      </p>
-      <h2>Review queue</h2>
-      {queue.length ? (
-        queue.map((x) => (
-          <div className="kc-line" key={x}>
-            {x}
-            <button
-              className="kc-chip"
-              onClick={() => resolve(queue.filter((y) => y !== x))}
-            >
-              Resolve sample
-            </button>
+      <p>Changes affect this screen only. No production access or payments.</p>
+      <div className="kc-grid">
+        {[
+          ["Games", s.games.length],
+          [
+            "Review queue",
+            modules.Reports.filter(([n]) => !flags["Reports/" + n]).length,
+          ],
+          ["Sample players", people.length],
+        ].map(([title, n]) => (
+          <div key={title} className="kc-panel">
+            <div className="kc-kicker">{title}</div>
+            <h2>{n}</h2>
           </div>
-        ))
-      ) : (
-        <p>Queue clear</p>
-      )}
-      <h2>Games · {s.games.length - hidden.length} visible</h2>
-      {s.games.map((g) => (
-        <div key={g.id} className="kc-line">
-          {g.title} · {g.roster.length + Number(s.joined.includes(g.id))}/
-          {g.capacity}
+        ))}
+      </div>
+      <div className="kc-row">
+        {Object.keys(modules).map((m) => (
           <button
             className="kc-chip"
-            onClick={() =>
-              hide(
-                hidden.includes(g.id)
-                  ? hidden.filter((x) => x !== g.id)
-                  : [...hidden, g.id],
-              )
-            }
+            aria-pressed={section === m}
+            key={m}
+            onClick={() => {
+              setSection(m);
+              search("");
+            }}
           >
-            {hidden.includes(g.id) ? "Restore" : "Hide"}
+            {m}
           </button>
-        </div>
-      ))}
+        ))}
+      </div>
+      <h2>{section}</h2>
+      <input
+        aria-label="Search records"
+        placeholder="Search records"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+      />
+      {!rows.some((r) =>
+        r.join(" ").toLowerCase().includes(query.toLowerCase()),
+      ) && <p>No records to display.</p>}
+      {rows.map(([name, detail, action], i) => {
+        const key = section + "/" + (section === "Reports" ? name : i);
+        if (
+          ![name, detail, action]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.toLowerCase())
+        )
+          return null;
+        return (
+          <div className="kc-line" key={key}>
+            <div>
+              <strong>{name}</strong>
+              <p>{flags[key] ? action + " applied · Preview only" : detail}</p>
+            </div>
+            {action && (
+              <button
+                className="kc-chip"
+                onClick={() => {
+                  flag({ ...flags, [key]: !flags[key] });
+                  record([
+                    (flags[key] ? "Undid " : "") + action + " · " + name,
+                    ...history,
+                  ]);
+                }}
+              >
+                {flags[key] ? "Undo" : action}
+              </button>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

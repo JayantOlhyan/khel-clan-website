@@ -39,7 +39,7 @@ body {
 .kc-logo {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 800;
-  letter-spacing: -0.048em;
+  letter-spacing: -0.03em;
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -255,7 +255,7 @@ body {
   font:
     600 12px/1.5 "JetBrains Mono",
     monospace;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   color: #2c7054;
 }
@@ -272,7 +272,7 @@ body {
 }
 .kc-banner h1 {
   font-size: clamp(76px, 7.8vw, 116px);
-  letter-spacing: -0.079em;
+  letter-spacing: -0.045em;
   line-height: 0.98;
   margin: 23px 0 26px;
 }
@@ -305,7 +305,7 @@ body {
   right: 0;
   bottom: -8px;
   padding: 18px 21px;
-  width: min(95%, 350px);
+  width: min(95%, 372px);
   background: #f9faef;
   color: var(--ink);
   box-shadow: 0 12px 44px #061a1338;
@@ -677,5 +677,68 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .kc * {
     transition: none !important;
+  }
+}
+
+.kc-banner h1 {
+  word-spacing: 0.045em;
+}
+.kc-logo img {
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+.kc .kc-jump {
+  display: none;
+}
+.kc-bubble {
+  margin-left: auto !important;
+  background: #e6f8c9;
+  padding: 12px 16px;
+  border-radius: 16px;
+  max-width: 82%;
+  width: fit-content;
+}
+.kc-book {
+  scroll-margin-top: 22px;
+}
+.kc-form video {
+  width: 100%;
+  max-height: 60vh;
+  background: #071f15;
+}
+@media (max-width: 720px) {
+  .kc .kc-jump {
+    display: flex;
+    width: 100%;
+  }
+  .kc-preview .kc-bottom {
+    top: 0;
+    bottom: auto;
+    position: sticky;
+    order: -1;
+    z-index: 4;
+    padding: 5px 0;
+    background: #113d2b;
+  }
+  .kc-preview {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .kc-preview header {
+    order: -2;
+  }
+  .kc-preview .kc-book {
+    scroll-margin-top: 78px;
+  }
+  .kc-preview footer {
+    padding-bottom: 65px;
+  }
+  .kc-ticket small {
+    letter-spacing: 0;
+  }
+  .kc-field {
+    overflow: clip;
+    overflow-clip-margin: 16px;
   }
 }

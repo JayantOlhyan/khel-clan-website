@@ -114,7 +114,8 @@ export function Directory() {
   const now = useClock();
   const { city, sport } = useParams();
   const [p, set] = useSearchParams();
-  const all = useClub((s) => s.games);
+  const state = useClub();
+  const all = state.games;
   const [geo, setGeo] = useState("");
   const [pos, locate] = useState<number[]>();
   const field = (key: string, value: string) => {
@@ -153,7 +154,7 @@ export function Directory() {
         (!active || slug(g.sport) === slug(active)) &&
         (!date || g.start.startsWith(date)) &&
         (!p.has("free") || g.fee === 0) &&
-        (!p.has("open") || spots(g, useClub.getState()) > 0) &&
+        (!p.has("open") || spots(g, state) > 0) &&
         (!p.get("level") || g.level === p.get("level")) &&
         [g.title, g.city, g.area, g.sport, g.venue]
           .join(" ")
@@ -406,6 +407,11 @@ export function Details() {
               </a>
             )}
           </div>
+          {!g.cancelled && !started && (
+            <a className="kc-btn kc-jump" href="#booking">
+              {mine ? "Manage game" : label} · {price(g)}
+            </a>
+          )}
           <h2>Game notes</h2>
           <p>{g.notes || "Contact the host before play."}</p>
           {g.notice && <p>Host update · {g.notice}</p>}
@@ -424,7 +430,7 @@ export function Details() {
           </div>
           <Link to="/report">Report an issue</Link>
         </div>
-        <aside className="kc-panel kc-book">
+        <aside id="booking" className="kc-panel kc-book">
           <div className="kc-kicker">
             {g.cancelled
               ? "Cancelled"
@@ -450,6 +456,17 @@ export function Details() {
             ) : (
               <div>
                 <h3>{label}?</h3>
+                {!joined && !waiting && count > 0 && (
+                  <>
+                    <div className="kc-line">
+                      One player <strong>{price(g)}</strong>
+                    </div>
+                    <div className="kc-line">
+                      Charged today <strong>₹0</strong>
+                    </div>
+                    <Link to="/cancellation-policy">Cancellation terms</Link>
+                  </>
+                )}
                 <p>
                   {g.title} · {when(g)} IST
                 </p>

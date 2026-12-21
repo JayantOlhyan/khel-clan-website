@@ -1,3 +1,4 @@
+import { Access, Conversations, Invites, Clips } from "./club/Player";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import {
   BrowserRouter,
@@ -164,7 +165,9 @@ function Shell() {
   }, [loc.pathname, g]);
   return (
     <div
-      className="kc"
+      className={
+        location.hostname.startsWith("deploy-preview-") ? "kc kc-preview" : "kc"
+      }
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}
@@ -253,7 +256,19 @@ function Shell() {
             ].map((path) => (
               <Route key={path} path={path} element={<Dashboard />} />
             ))}
-            {["login", "signup", "onboarding", "settings"].map((path) => (
+            <Route path="messages" element={<Conversations />} />
+            <Route path="invitations" element={<Invites />} />
+            <Route path="dashboard/clips" element={<Clips />} />
+            {[
+              "login",
+              "signup",
+              "verify-email",
+              "forgot-password",
+              "reset-password",
+            ].map((path) => (
+              <Route key={path} path={path} element={<Access />} />
+            ))}
+            {["onboarding", "settings"].map((path) => (
               <Route key={path} path={path} element={<Account />} />
             ))}
             {Object.keys(forms).map((path) => (

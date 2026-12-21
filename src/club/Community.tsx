@@ -404,6 +404,11 @@ export function Dashboard() {
     <section className="kc-wrap kc-page">
       <div className="kc-kicker">My club · Local preview</div>
       <h1>{s.profile.name || "Your clubhouse"}</h1>
+      {!s.profile.name && (
+        <Link className="kc-btn" to="/signup">
+          Set up a player profile
+        </Link>
+      )}
       <div className="kc-row">
         {Object.entries({
           "/dashboard": "Overview",
@@ -412,6 +417,9 @@ export function Dashboard() {
           "/my-groups": "Following",
           "/notifications": "Updates",
           "/settings": "Preferences",
+          "/messages": "Messages",
+          "/invitations": "Invitations",
+          "/dashboard/clips": "Clips",
         }).map(([url, title]) => (
           <Link
             className={"kc-chip " + (path === url ? "active" : "")}

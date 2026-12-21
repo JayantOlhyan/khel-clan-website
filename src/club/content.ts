@@ -47,30 +47,6 @@ export const pages: Record<string, [string, string]> = {
     "Service availability",
     "Game discovery and local previews are available. Accounts, payments, reports, messaging and synchronisation are offline. Live service monitoring is not connected.",
   ],
-  "/messages": [
-    "Messages",
-    "Direct delivery is unavailable. Browse your groups or check local game updates.",
-  ],
-  "/invitations": [
-    "Invitations",
-    "No live invitations are connected. You can copy a sample game link from the game page. Local drafts stay on your device.",
-  ],
-  "/dashboard/clips": [
-    "Match clips",
-    "Media uploads are disabled. Ask all players for permission before sharing match footage.",
-  ],
-  "/forgot-password": [
-    "Password recovery",
-    "This preview uses no passwords. Device profiles are available only in the browser where they were created.",
-  ],
-  "/reset-password": [
-    "Reset password",
-    "Account recovery is unavailable in the preview. No credentials are collected.",
-  ],
-  "/verify-email": [
-    "Email verification",
-    "Email verification requires the account service. No verification email was sent.",
-  ],
   "/maintenance": ["Maintenance", "Please return later."],
   "/offline": ["You are offline", "Reconnect before opening another page."],
   "/500": ["Something went wrong", "Reload or return to the homepage."],
