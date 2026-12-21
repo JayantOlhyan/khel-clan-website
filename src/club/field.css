@@ -602,7 +602,7 @@
     font-size: 16px;
   }
   .fl section {
-    scroll-margin-top: 120px;
+    scroll-margin-top: 12px;
   }
   .fl-index {
     position: static;
@@ -618,8 +618,12 @@
   }
   .fl-hero .kc-wrap {
     justify-content: end;
-    padding: 200px 0 70px;
-    min-height: clamp(615px, 86svh, 755px);
+    padding: 160px 0 62px;
+    min-height: clamp(
+      545px,
+      calc(100svh - var(--dock) - 90px - env(safe-area-inset-top)),
+      820px
+    );
   }
   .fl-hero > img {
     object-position: 76% top;

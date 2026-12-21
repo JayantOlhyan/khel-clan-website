@@ -84,17 +84,34 @@ const menus: Record<string, Record<string, string>> = {
     sitemap: "Sitemap",
   },
 };
-function Links() {
+function Links({ compact = false }: { compact?: boolean }) {
+  const entries = Object.entries(menus);
+  const items = (links: Record<string, string>) =>
+    Object.entries(links).map(([url, label]) => (
+      <Link to={url.startsWith("/") ? url : "/" + url} key={url}>
+        {label}
+      </Link>
+    ));
+  if (compact)
+    return (
+      <div className="kc-folds">
+        {entries.map(([title, links]) => (
+          <details key={title} name="club-directory">
+            <summary>
+              {title}
+              <Plus aria-hidden="true" />
+            </summary>
+            <div>{items(links)}</div>
+          </details>
+        ))}
+      </div>
+    );
   return (
     <div className="kc-links">
-      {Object.entries(menus).map(([title, links]) => (
+      {entries.map(([title, links]) => (
         <div key={title}>
           <h3>{title}</h3>
-          {Object.entries(links).map(([url, label]) => (
-            <Link to={url.startsWith("/") ? url : "/" + url} key={url}>
-              {label}
-            </Link>
-          ))}
+          {items(links)}
         </div>
       ))}
     </div>
@@ -136,6 +153,51 @@ const directories = [
   "coaches",
   "academies",
 ];
+const tabs = [
+  ["/", "Home", House],
+  ["/games", "Games", Search],
+  ["/games/create", "Host", Plus],
+  ["/groups", "Groups", Users],
+  ["/dashboard", "My club", UserRound],
+] as const;
+
+function MobileNav() {
+  const { pathname } = useLocation();
+  const active =
+    pathname === "/"
+      ? 0
+      : /^\/games\/create\/?$/.test(pathname)
+        ? 2
+        : /^\/(games|play|g)(\/|$)/.test(pathname)
+          ? 1
+          : /^\/groups(\/|$)/.test(pathname)
+            ? 3
+            : /^\/(dashboard|saved|settings|notifications|profile)(\/|$)/.test(
+                  pathname,
+                )
+              ? 4
+              : -1;
+  return (
+    <nav className="kc-bottom" aria-label="Mobile navigation">
+      <span
+        aria-hidden="true"
+        className="kc-current"
+        style={{
+          transform: "translateX(" + Math.max(active, 0) * 100 + "%)",
+          opacity: active < 0 ? 0 : 1,
+        }}
+      />
+      {tabs.map(([to, label, Icon], i) => (
+        <Link key={to} to={to} aria-current={active === i ? "page" : undefined}>
+          <span>
+            <Icon aria-hidden="true" />
+          </span>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 function Shell() {
   const loc = useLocation(),
     [open, setOpen] = useState(false);
@@ -223,9 +285,7 @@ function Shell() {
   }, [loc.pathname, g]);
   return (
     <div
-      className={
-        location.hostname.startsWith("deploy-preview-") ? "kc kc-preview" : "kc"
-      }
+      className="kc"
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}
@@ -385,6 +445,12 @@ function Shell() {
             </button>
           </div>
           <Links />
+          <Links compact />
+          <div className="kc-signoff" aria-hidden="true">
+            <span>
+              KHEL<b>CLAN</b>
+            </span>
+          </div>
           <div className="kc-line">
             <span>© 2026 KhelClan</span>
             <Link to="/preview/operations">
@@ -393,18 +459,7 @@ function Shell() {
           </div>
         </div>
       </footer>
-      <nav className="kc-bottom" aria-label="Mobile navigation">
-        {[House, Search, Plus, Users, UserRound].map((Icon, i) => (
-          <NavLink
-            end
-            key={i}
-            to={["/", "/games", "/games/create", "/groups", "/dashboard"][i]}
-          >
-            <Icon />
-            {["Home", "Games", "Host", "Groups", "My club"][i]}
-          </NavLink>
-        ))}
-      </nav>
+      <MobileNav />
     </div>
   );
 }
