@@ -1,3 +1,9 @@
+# KhelClan frontend preview
+
+See [the pilot guide](docs/FRONTEND-PILOT.md) for active routes, test instructions, limitations and backend requirements. This branch runs without Firebase. The original roadmap below describes the previous implementation.
+
+---
+
 # KhelClan Web Platform
 
 > A comprehensive frontend prototype for an offline sports community platform, built with React 19, Vite, and Tailwind CSS.

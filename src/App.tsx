@@ -1,205 +1,474 @@
-import React, { Suspense } from 'react';
-import RouteLoader from './components/Skeletons/RouteLoader';
-import { HeroGridSkeleton, DirectorySkeleton, DetailSkeleton } from './components/Skeletons/PageSkeletons';
+import { Access, Conversations, Invites, Clips } from "./club/Player";
+import {
+  Component,
+  useLayoutEffect,
+  useRef,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
+import {
+  Menu,
+  X,
+  Plus,
+  Bookmark,
+  House,
+  Search,
+  Users,
+  UserRound,
+  ArrowUpRight,
+  ArrowUp,
+} from "lucide-react";
+import Region from "./club/Region";
+import Home from "./club/Home";
+import { Directory, Details, Editor, Manage, Missing } from "./club/Games";
+import { Account, Dashboard, GroupForm, Collection } from "./club/Community";
+import { pages, forms } from "./club/content";
+import { Draft, Info, Blog, Admin, Operations } from "./club/Support";
+import { transient, useClub } from "./club/model";
+import "./club/style.css";
+const menus: Record<string, Record<string, string>> = {
+  Play: {
+    regions: "Your region",
+    "/#services": "Services",
+    "/#experience": "Match day",
+    games: "Find games",
+    "games/create": "Host a game",
+    sports: "Sports",
+    venues: "Venues",
+    events: "Events",
+    tournaments: "Tournaments",
+  },
+  Community: {
+    groups: "Groups",
+    players: "Players",
+    coaches: "Coaches",
+    academies: "Academies",
+    corporate: "Corporate",
+    blog: "Journal",
+  },
+  Club: {
+    dashboard: "My club",
+    saved: "Saved",
+    notifications: "Updates",
+    settings: "Preferences",
+    download: "Mobile",
+    pricing: "Pricing",
+  },
+  Support: {
+    about: "About",
+    "how-it-works": "How it works",
+    contact: "Contact",
+    help: "Help",
+    report: "Report",
+    safety: "Safety",
+    status: "Status",
+    feedback: "Feedback",
+  },
+  Policies: {
+    privacy: "Privacy",
+    terms: "Terms",
+    cookies: "Cookies",
+    "refund-policy": "Refunds",
+    "cancellation-policy": "Cancellations",
+    "community-guidelines": "Guidelines",
+    sitemap: "Sitemap",
+  },
+};
+function Links({ compact = false }: { compact?: boolean }) {
+  const entries = Object.entries(menus);
+  const items = (links: Record<string, string>) =>
+    Object.entries(links).map(([url, label]) => (
+      <Link to={url.startsWith("/") ? url : "/" + url} key={url}>
+        {label}
+      </Link>
+    ));
+  if (compact)
+    return (
+      <div className="kc-folds">
+        {entries.map(([title, links]) => (
+          <details key={title} name="club-directory">
+            <summary>
+              {title}
+              <Plus aria-hidden="true" />
+            </summary>
+            <div>{items(links)}</div>
+          </details>
+        ))}
+      </div>
+    );
+  return (
+    <div className="kc-links">
+      {entries.map(([title, links]) => (
+        <div key={title}>
+          <h3>{title}</h3>
+          {items(links)}
+        </div>
+      ))}
+    </div>
+  );
+}
+function Logo() {
+  return (
+    <Link className="kc-logo" to="/" aria-label="KhelClan home">
+      <img width="48" height="48" src="/field/crest.png" alt="" />
+      <b>
+        KHEL<span>CLAN</span>
+      </b>
+    </Link>
+  );
+}
+class Boundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <section className="kc-wrap kc-page">
+        <h1>This page could not load</h1>
+        <a href="/">Return home</a>
+      </section>
+    ) : (
+      this.props.children
+    );
+  }
+}
+const directories = [
+  "groups",
+  "venues",
+  "sports",
+  "events",
+  "tournaments",
+  "players",
+  "coaches",
+  "academies",
+];
+const tabs = [
+  ["/", "Home", House],
+  ["/games", "Games", Search],
+  ["/games/create", "Host", Plus],
+  ["/groups", "Groups", Users],
+  ["/dashboard", "My club", UserRound],
+] as const;
 
-const lazyWithDelay = (importFunc: () => Promise<any>) => React.lazy(importFunc);
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import PublicLayout from './layouts/PublicLayout';
-import DashboardLayout from './layouts/DashboardLayout';
-import AdminLayout from './layouts/AdminLayout';
-
-const Home = lazyWithDelay(() => import('./pages/Home'));
-const About = lazyWithDelay(() => import('./pages/About'));
-const HowItWorks = lazyWithDelay(() => import('./pages/HowItWorks'));
-const Blog = lazyWithDelay(() => import('./pages/Blog'));
-const BlogDetail = lazyWithDelay(() => import('./pages/BlogDetail'));
-const FAQ = lazyWithDelay(() => import('./pages/FAQ'));
-const Contact = lazyWithDelay(() => import('./pages/Contact'));
-const LegalHub = lazyWithDelay(() => import('./pages/LegalHub'));
-const SportsCategories = lazyWithDelay(() => import('./pages/SportsCategories'));
-const SportDetail = lazyWithDelay(() => import('./pages/SportDetail'));
-const Venues = lazyWithDelay(() => import('./pages/Venues'));
-const VenueDetails = lazyWithDelay(() => import('./pages/VenueDetails'));
-// Directory Pages
-const LocationsDirectory = lazyWithDelay(() => import('./pages/LocationsDirectory'));
-const CityDetail = lazyWithDelay(() => import('./pages/CityDetail'));
-const CitySportDetail = lazyWithDelay(() => import('./pages/CitySportDetail'));
-// Groups Pages
-const GroupsDirectory = lazyWithDelay(() => import('./pages/Groups/GroupsDirectory'));
-const CreateGroup = lazyWithDelay(() => import('./pages/Groups/CreateGroup'));
-const GroupDetails = lazyWithDelay(() => import('./pages/Groups/GroupDetails'));
-// Game Pages
-const GamesList = lazyWithDelay(() => import('./pages/Games/GamesList'));
-const GameDetails = lazyWithDelay(() => import('./pages/Games/GameDetails'));
-const CreateGame = lazyWithDelay(() => import('./pages/Games/CreateGame'));
-const EditGame = lazyWithDelay(() => import('./pages/Games/EditGame'));
-const ManageGame = lazyWithDelay(() => import('./pages/Games/ManageGame'));
-
-const Coaches = lazyWithDelay(() => import('./pages/Coaches'));
-const CoachDetails = lazyWithDelay(() => import('./pages/CoachDetails'));
-const Academies = lazyWithDelay(() => import('./pages/Academies'));
-const AcademyDetails = lazyWithDelay(() => import('./pages/AcademyDetails'));
-const Tournaments = lazyWithDelay(() => import('./pages/Tournaments'));
-const TournamentDetails = lazyWithDelay(() => import('./pages/TournamentDetails'));
-const Events = lazyWithDelay(() => import('./pages/Events'));
-const EventDetails = lazyWithDelay(() => import('./pages/EventDetails'));
-const Pricing = lazyWithDelay(() => import('./pages/Pricing'));
-const Download = lazyWithDelay(() => import('./pages/Download'));
-const ForCorporate = lazyWithDelay(() => import('./pages/ForCorporate'));
-const Sitemap = lazyWithDelay(() => import('./pages/Sitemap'));
-
-// Admin Pages
-const AdminDashboard = lazyWithDelay(() => import('./pages/Admin/Dashboard'));
-const CultureManager = lazyWithDelay(() => import('./pages/Admin/CultureManager'));
-const ContentEditor = lazyWithDelay(() => import('./pages/Admin/ContentEditor'));
-const SportsManager = lazyWithDelay(() => import('./pages/Admin/SportsManager'));
-const UsersManager = lazyWithDelay(() => import('./pages/Admin/UsersManager'));
-const GamesModeration = lazyWithDelay(() => import('./pages/Admin/GamesModeration'));
-const GroupsModeration = lazyWithDelay(() => import('./pages/Admin/GroupsModeration'));
-const ReportsManager = lazyWithDelay(() => import('./pages/Admin/ReportsManager'));
-import AdminGuard from './components/AdminGuard';
-
-// Dashboard Pages
-const Overview = lazyWithDelay(() => import('./pages/Dashboard/Overview'));
-const Clips = lazyWithDelay(() => import('./pages/Dashboard/Clips'));
-const Discover = lazyWithDelay(() => import('./pages/Dashboard/Discover'));
-const Feed = lazyWithDelay(() => import('./pages/Dashboard/Feed'));
-const Notifications = lazyWithDelay(() => import('./pages/Dashboard/Notifications'));
-const Settings = lazyWithDelay(() => import('./pages/Dashboard/Settings'));
-const Messages = lazyWithDelay(() => import('./pages/Dashboard/Messages'));
-const Activity = lazyWithDelay(() => import('./pages/Dashboard/Activity'));
-const Search = lazyWithDelay(() => import('./pages/Dashboard/Search'));
-
-// Public/Trust & Safety
-const Safety = lazyWithDelay(() => import('./pages/Safety'));
-const Report = lazyWithDelay(() => import('./pages/Report'));
-const HelpCenter = lazyWithDelay(() => import('./pages/HelpCenter'));
-const Status = lazyWithDelay(() => import('./pages/Status'));
-import { NotFoundPage, MaintenancePage, OfflinePage, ServerErrorPage } from './pages/SystemPages';
-
-// Player Pages
-const PlayersDirectory = lazyWithDelay(() => import('./pages/Players/PlayersDirectory'));
-const PlayerProfile = lazyWithDelay(() => import('./pages/Players/PlayerProfile'));
-
-import AuthModal from './components/AuthModal';
-import PaymentModal from './components/PaymentModal';
-import AIAssistant from './components/AIAssistant';
-import ScrollToTop from './components/ScrollToTop';
-import AppBanner from './components/AppBanner';
-
-// Auth Pages
-const Login = lazyWithDelay(() => import('./pages/Auth/Login'));
-const Signup = lazyWithDelay(() => import('./pages/Auth/Signup'));
-const ForgotPassword = lazyWithDelay(() => import('./pages/Auth/ForgotPassword'));
-const ResetPassword = lazyWithDelay(() => import('./pages/Auth/ResetPassword'));
-const VerifyEmail = lazyWithDelay(() => import('./pages/Auth/VerifyEmail'));
-const Onboarding = lazyWithDelay(() => import('./pages/Auth/Onboarding'));
-
-function App() {
+function MobileNav() {
+  const { pathname } = useLocation();
+  const active =
+    pathname === "/"
+      ? 0
+      : /^\/games\/create\/?$/.test(pathname)
+        ? 2
+        : /^\/(games|play|g)(\/|$)/.test(pathname)
+          ? 1
+          : /^\/groups(\/|$)/.test(pathname)
+            ? 3
+            : /^\/(dashboard|saved|settings|notifications|profile)(\/|$)/.test(
+                  pathname,
+                )
+              ? 4
+              : -1;
+  return (
+    <nav className="kc-bottom" aria-label="Mobile navigation">
+      <span
+        aria-hidden="true"
+        className="kc-current"
+        style={{
+          transform: "translateX(" + Math.max(active, 0) * 100 + "%)",
+          opacity: active < 0 ? 0 : 1,
+        }}
+      />
+      {tabs.map(([to, label, Icon], i) => (
+        <Link key={to} to={to} aria-current={active === i ? "page" : undefined}>
+          <span>
+            <Icon aria-hidden="true" />
+          </span>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+function Shell() {
+  const loc = useLocation(),
+    [open, setOpen] = useState(false);
+  const g = useClub((s) =>
+    s.games.find((m) =>
+      ["/g/" + m.id, "/games/" + m.id].includes(loc.pathname),
+    ),
+  );
+  const name = useClub((s) => s.profile.name);
+  const action = useNavigationType();
+  const previous = useRef(loc);
+  const positions = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const old = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    return () => {
+      history.scrollRestoration = old;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = loc;
+    const moved = last.pathname !== loc.pathname;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main = document.getElementById("main")!;
+    if (moved) {
+      main.focus({ preventScroll: true });
+      if (!reduce) main.classList.add("kc-moving");
+    }
+    const anchor =
+      loc.hash.slice(1) || (loc.pathname === "/services" ? "services" : "");
+    const target = anchor && document.getElementById(anchor);
+    const map = positions.current;
+    const saved = map.get(loc.key);
+    if (action === "POP" && saved !== undefined) {
+      window.scrollTo(0, saved);
+    } else if (target) {
+      target.scrollIntoView({
+        behavior: moved || reduce || last === loc ? "instant" : "smooth",
+      });
+    } else if (moved) {
+      window.scrollTo(0, 0);
+    } else if (
+      last !== loc &&
+      !loc.hash &&
+      !loc.search &&
+      last.search === loc.search
+    ) {
+      window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+    }
+    return () => {
+      map.set(loc.key, window.scrollY);
+      if (map.size > 80) map.delete(map.keys().next().value!);
+    };
+  }, [loc, action]);
+  useEffect(() => {
+    const title =
+      g?.title ||
+      pages[loc.pathname]?.[0] ||
+      forms[loc.pathname] ||
+      document.querySelector("h1")?.textContent ||
+      "Pickup sports";
+    document.title =
+      loc.pathname === "/"
+        ? "KhelClan · Local sports across India"
+        : title + " · KhelClan";
+    document
+      .querySelector("link[rel=canonical]")
+      ?.setAttribute(
+        "href",
+        "https://khelclan.online" + (g ? "/games/" + g.id : loc.pathname),
+      );
+    document
+      .querySelector("meta[name=description]")
+      ?.setAttribute(
+        "content",
+        g
+          ? g.sport +
+              " in " +
+              g.area +
+              " · Sample game in the KhelClan preview."
+          : pages[loc.pathname]?.[1] ||
+              "Explore local pickup sports, teams and venues across India in the KhelClan preview.",
+      );
+  }, [loc.pathname, g]);
+  return (
+    <div
+      className="kc"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) setOpen(false);
+      }}
+    >
+      <a className="kc-skip" href="#main">
+        Skip to content
+      </a>
+      <header>
+        <div className="kc-wrap kc-nav">
+          <Logo />
+          <nav>
+            <Link to="/#services">Services</Link>
+            <Link to="/regions">Regions</Link>
+            {["Games", "Groups", "Venues"].map((x) => (
+              <NavLink key={x} to={"/" + x.toLowerCase()}>
+                {x}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="kc-actions">
+            <Link to="/saved" aria-label="Saved games">
+              <Bookmark />
+            </Link>
+            <Link className="kc-btn" to="/games/create">
+              <Plus />
+              Host a game
+            </Link>
+            <Link to="/dashboard">{name || "My club"}</Link>
+            <button
+              className="kc-icon"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <div className="kc-menu">
+            <div className="kc-wrap">
+              <Links />
+            </div>
+          </div>
+        )}
+      </header>
+      <div className="kc-strip">
+        {transient
+          ? "Storage unavailable · Changes may reset"
+          : "Preview · Sample games only · No live bookings or payments"}
+      </div>
+      <main key={loc.pathname} id="main" tabIndex={-1}>
+        <div className="kc-lanes" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <Boundary key={loc.pathname}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="regions" element={<Region />} />
+            <Route path="services" element={<Home />} />
+            {[
+              "games",
+              "play",
+              "play/:city",
+              "play/:city/:sport",
+              "discover",
+              "search",
+            ].map((path) => (
+              <Route key={path} path={path} element={<Directory />} />
+            ))}
+            <Route path="games/create" element={<Editor />} />
+            <Route path="games/:gameId/edit" element={<Editor />} />
+            <Route path="games/:gameId/manage" element={<Manage />} />
+            <Route path="games/:gameId" element={<Details />} />
+            <Route path="g/:gameId" element={<Details />} />
+            <Route path="groups/create" element={<GroupForm />} />
+            {directories
+              .flatMap((x) => [x, x + "/:slug"])
+              .map((path) => (
+                <Route key={path} path={path} element={<Collection />} />
+              ))}
+            {[
+              "dashboard",
+              "activity",
+              "saved",
+              "my-games",
+              "my-groups",
+              "feed",
+              "notifications",
+            ].map((path) => (
+              <Route key={path} path={path} element={<Dashboard />} />
+            ))}
+            <Route path="messages" element={<Conversations />} />
+            <Route path="invitations" element={<Invites />} />
+            <Route path="dashboard/clips" element={<Clips />} />
+            {[
+              "login",
+              "signup",
+              "verify-email",
+              "forgot-password",
+              "reset-password",
+            ].map((path) => (
+              <Route key={path} path={path} element={<Access />} />
+            ))}
+            {["onboarding", "settings"].map((path) => (
+              <Route key={path} path={path} element={<Account />} />
+            ))}
+            {Object.keys(forms).map((path) => (
+              <Route key={path} path={path} element={<Draft />} />
+            ))}
+            {Object.keys(pages).map((path) => (
+              <Route key={path} path={path} element={<Info />} />
+            ))}
+            <Route path="blog/:slug?" element={<Blog />} />
+            <Route path="admin/*" element={<Admin />} />
+            <Route path="preview/operations" element={<Operations />} />
+            <Route
+              path="sitemap"
+              element={
+                <section className="kc-wrap kc-page">
+                  <h1>Sitemap</h1>
+                  <Links />
+                </section>
+              }
+            />
+            <Route path="*" element={<Missing />} />
+          </Routes>
+        </Boundary>
+      </main>
+      <footer>
+        <div className="kc-wrap">
+          <div className="kc-line kc-finish">
+            <Logo />
+            <button
+              className="kc-up"
+              onClick={() => {
+                document
+                  .querySelector<HTMLElement>("header .kc-logo")
+                  ?.focus({ preventScroll: true });
+                window.scrollTo({
+                  top: 0,
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                });
+              }}
+            >
+              Back to top <ArrowUp size={18} />
+            </button>
+          </div>
+          <Links />
+          <Links compact />
+          <div className="kc-signoff" aria-hidden="true">
+            <span>
+              KHEL<b>CLAN</b>
+            </span>
+          </div>
+          <div className="kc-line">
+            <span>© 2026 KhelClan</span>
+            <Link to="/preview/operations">
+              Operations preview <ArrowUpRight />
+            </Link>
+          </div>
+        </div>
+      </footer>
+      <MobileNav />
+    </div>
+  );
+}
+export default function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      {/* Global Modals overlaying everything */}
-      <AuthModal />
-      <PaymentModal />
-      <AIAssistant />
-      <AppBanner />
-      
-      <Routes>
-        <Route path="/login" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Login /></Suspense>} />
-        <Route path="/signup" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Signup /></Suspense>} />
-        <Route path="/forgot-password" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ForgotPassword /></Suspense>} />
-        <Route path="/reset-password" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ResetPassword /></Suspense>} />
-        <Route path="/verify-email" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><VerifyEmail /></Suspense>} />
-        <Route path="/onboarding" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Onboarding /></Suspense>} />
-
-        <Route element={<PublicLayout />}>
-          <Route path="/contact" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Contact /></Suspense>} />
-          <Route path="/safety" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Safety /></Suspense>} />
-          <Route path="/community-guidelines" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/help" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><HelpCenter /></Suspense>} />
-          <Route path="/feedback" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Contact /></Suspense>} />
-          <Route path="/status" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Status /></Suspense>} />
-          <Route path="/report" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Report /></Suspense>} />
-          <Route path="/maintenance" element={<MaintenancePage />} />
-          <Route path="/offline" element={<OfflinePage />} />
-          <Route path="/500" element={<ServerErrorPage />} />
-          <Route path="/" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Home /></Suspense>} />
-          <Route path="/about" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><About /></Suspense>} />
-          <Route path="/how-it-works" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><HowItWorks /></Suspense>} />
-          <Route path="/terms" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/privacy" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/cookies" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/refund-policy" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/cancellation-policy" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/community-guidelines" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><LegalHub /></Suspense>} />
-          <Route path="/sports" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><SportsCategories /></Suspense>} />
-          <Route path="/sports/:sport" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><SportDetail /></Suspense>} />
-          <Route path="/play" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><LocationsDirectory /></Suspense>} />
-          <Route path="/play/:city" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><CityDetail /></Suspense>} />
-          <Route path="/play/:city/:sport" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><CitySportDetail /></Suspense>} />
-          <Route path="/players" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><PlayersDirectory /></Suspense>} />
-          <Route path="/players/:username" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><PlayerProfile /></Suspense>} />
-          <Route path="/groups" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><GroupsDirectory /></Suspense>} />
-          <Route path="/groups/create" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><CreateGroup /></Suspense>} />
-          <Route path="/groups/:groupSlug" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><GroupDetails /></Suspense>} />
-          <Route path="/games" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><GamesList /></Suspense>} />
-          <Route path="/games/create" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><CreateGame /></Suspense>} />
-          <Route path="/games/:gameId" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><GameDetails /></Suspense>} />          <Route path="/g/:gameId" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><GameDetails /></Suspense>} />
-          <Route path="/games/:gameId/edit" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><EditGame /></Suspense>} />
-          <Route path="/games/:gameId/manage" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ManageGame /></Suspense>} />
-          <Route path="/venues" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><Venues /></Suspense>} />
-          <Route path="/venues/:venueSlug" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><VenueDetails /></Suspense>} />
-          <Route path="/coaches" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><Coaches /></Suspense>} />
-          <Route path="/coaches/:username" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><CoachDetails /></Suspense>} />
-          <Route path="/academies" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><Academies /></Suspense>} />
-          <Route path="/academies/:academySlug" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><AcademyDetails /></Suspense>} />
-          <Route path="/tournaments" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><Tournaments /></Suspense>} />
-          <Route path="/tournaments/:tournamentSlug" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><TournamentDetails /></Suspense>} />
-          <Route path="/events" element={<Suspense fallback={<RouteLoader><DirectorySkeleton /></RouteLoader>}><Events /></Suspense>} />
-          <Route path="/events/:eventSlug" element={<Suspense fallback={<RouteLoader><DetailSkeleton /></RouteLoader>}><EventDetails /></Suspense>} />
-          <Route path="/pricing" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Pricing /></Suspense>} />
-          <Route path="/download" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Download /></Suspense>} />
-          <Route path="/corporate" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ForCorporate /></Suspense>} />
-          <Route path="/blog" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Blog /></Suspense>} />
-          <Route path="/blog/:slug" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><BlogDetail /></Suspense>} />
-          <Route path="/faq" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><FAQ /></Suspense>} />
-
-          <Route path="/sitemap" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Sitemap /></Suspense>} />
-        </Route>
-
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Overview /></Suspense>} />
-          <Route path="/dashboard/clips" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Clips /></Suspense>} />
-          <Route path="/feed" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Feed /></Suspense>} />
-          <Route path="/discover" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Discover /></Suspense>} />
-          <Route path="/search" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Search /></Suspense>} />
-          <Route path="/messages" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Messages /></Suspense>} />
-          <Route path="/notifications" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Notifications /></Suspense>} />
-          <Route path="/settings" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Settings /></Suspense>} />
-          <Route path="/activity" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Activity /></Suspense>} />
-          <Route path="/my-games" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Activity /></Suspense>} />
-          <Route path="/my-groups" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Activity /></Suspense>} />
-          <Route path="/saved" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Activity /></Suspense>} />
-          <Route path="/invitations" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><Activity /></Suspense>} />
-        </Route>
-
-        <Route element={<AdminGuard><AdminLayout /></AdminGuard>}>
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><UsersManager /></Suspense>} />
-          <Route path="/admin/games" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><GamesModeration /></Suspense>} />
-          <Route path="/admin/groups" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><GroupsModeration /></Suspense>} />
-          <Route path="/admin/reports" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ReportsManager /></Suspense>} />
-          <Route path="/admin/culture" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><CultureManager /></Suspense>} />
-          <Route path="/admin/content" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><ContentEditor /></Suspense>} />
-          <Route path="/admin/sports" element={<Suspense fallback={<RouteLoader><HeroGridSkeleton /></RouteLoader>}><SportsManager /></Suspense>} />
-        </Route>
-
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Boundary>
+        <Shell />
+      </Boundary>
     </BrowserRouter>
   );
 }
-
-export default App;
