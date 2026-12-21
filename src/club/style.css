@@ -742,3 +742,121 @@ body {
     overflow-clip-margin: 16px;
   }
 }
+
+.kc-logo img {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: transparent;
+}
+.kc .kc-finish {
+  border: 0;
+  padding: 0;
+  gap: 8px;
+}
+.kc .kc-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--lime);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kc #main:focus {
+  outline: none;
+}
+.kc-lanes {
+  display: none;
+}
+@media (max-width: 720px) {
+  .kc-logo img {
+    width: 42px;
+    height: 42px;
+  }
+  .kc .kc-up {
+    font-size: 12px;
+  }
+  .kc-finish .kc-logo {
+    font-size: 19px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kc-logo img,
+  .kc-up svg,
+  .kc footer .kc-links a,
+  .kc-nav nav a {
+    transition:
+      transform 0.24s ease,
+      color 0.2s ease;
+  }
+  .kc-logo:is(:hover, :focus-visible) img {
+    transform: rotate(-6deg) scale(1.07);
+  }
+  .kc-up:is(:hover, :focus-visible) svg {
+    transform: translateY(-4px);
+  }
+  .kc footer .kc-links a:is(:hover, :focus-visible) {
+    transform: translateX(4px);
+    color: var(--lime);
+  }
+  .kc-nav nav a:hover {
+    transform: translateY(-2px);
+    color: var(--lime);
+  }
+  .kc-moving .kc-lanes {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    animation: kc-clear 400ms forwards;
+  }
+  .kc-lanes i {
+    flex: 1;
+    background: #09281d;
+    border-bottom: 5px solid var(--lime);
+    margin-right: -1px;
+    animation: kc-lift 300ms cubic-bezier(0.65, 0, 0.24, 1) both;
+  }
+  .kc-lanes i:nth-child(even) {
+    animation-delay: 40ms;
+  }
+  .kc-lanes i:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  @keyframes kc-lift {
+    to {
+      transform: translateY(-101%);
+    }
+  }
+  @keyframes kc-clear {
+    to {
+      visibility: hidden;
+    }
+  }
+  .kc-moving > :not(.kc-lanes) {
+    animation: kc-arrive 0.42s cubic-bezier(0.18, 0.72, 0.25, 1);
+  }
+  @keyframes kc-arrive {
+    from {
+      opacity: 0.45;
+      translate: 0 12px;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .kc footer .kc-links > * {
+      animation: kc-finish-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes kc-finish-in {
+      from {
+        opacity: 0.55;
+        translate: 0 16px;
+      }
+    }
+  }
+}

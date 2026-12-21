@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -103,8 +103,7 @@ function ServiceList() {
 }
 export default function Home() {
   const s = useClub(),
-    now = useClock(),
-    loc = useLocation();
+    now = useClock();
   const [idx, pick] = useState(0),
     [step, move] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -142,13 +141,6 @@ export default function Home() {
       return () => observer.disconnect();
     }
   }, []);
-  useEffect(() => {
-    const id = loc.hash.slice(1) || loc.pathname.slice(1);
-    if (id)
-      requestAnimationFrame(() =>
-        document.getElementById(id)?.scrollIntoView(),
-      );
-  }, [loc]);
   return (
     <div className="fl" ref={ref}>
       <section className="fl-hero">
@@ -175,9 +167,9 @@ export default function Home() {
             </Link>
           </div>
           <div className="fl-base">
-            <a href="#regions">
+            <Link to="#regions">
               <ArrowDown /> Explore KhelClan
-            </a>
+            </Link>
             <small>Football &nbsp; / &nbsp; After dark</small>
           </div>
         </div>
@@ -192,9 +184,9 @@ export default function Home() {
             hosts: "Hosting",
             rules: "Terms",
           }).map(([id, t]) => (
-            <a key={id} href={"#" + id}>
+            <Link key={id} to={"#" + id}>
               {t}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>

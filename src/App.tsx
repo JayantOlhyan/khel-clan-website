@@ -1,5 +1,12 @@
 import { Access, Conversations, Invites, Clips } from "./club/Player";
-import { Component, useEffect, useState, type ReactNode } from "react";
+import {
+  Component,
+  useLayoutEffect,
+  useRef,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   BrowserRouter,
   Routes,
@@ -7,6 +14,7 @@ import {
   Link,
   NavLink,
   useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import {
   Menu,
@@ -18,6 +26,7 @@ import {
   Users,
   UserRound,
   ArrowUpRight,
+  ArrowUp,
 } from "lucide-react";
 import Region from "./club/Region";
 import Home from "./club/Home";
@@ -94,7 +103,7 @@ function Links() {
 function Logo() {
   return (
     <Link className="kc-logo" to="/" aria-label="KhelClan home">
-      <img width="38" height="38" src="/assets/brand/logo_icon.png" alt="" />
+      <img width="48" height="48" src="/field/crest.png" alt="" />
       <b>
         KHEL<span>CLAN</span>
       </b>
@@ -136,8 +145,53 @@ function Shell() {
     ),
   );
   const name = useClub((s) => s.profile.name);
+  const action = useNavigationType();
+  const previous = useRef(loc);
+  const positions = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const old = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    return () => {
+      history.scrollRestoration = old;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = loc;
+    const moved = last.pathname !== loc.pathname;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const main = document.getElementById("main")!;
+    if (moved) {
+      main.focus({ preventScroll: true });
+      if (!reduce) main.classList.add("kc-moving");
+    }
+    const anchor =
+      loc.hash.slice(1) || (loc.pathname === "/services" ? "services" : "");
+    const target = anchor && document.getElementById(anchor);
+    const map = positions.current;
+    const saved = map.get(loc.key);
+    if (action === "POP" && saved !== undefined) {
+      window.scrollTo(0, saved);
+    } else if (target) {
+      target.scrollIntoView({
+        behavior: moved || reduce || last === loc ? "instant" : "smooth",
+      });
+    } else if (moved) {
+      window.scrollTo(0, 0);
+    } else if (
+      last !== loc &&
+      !loc.hash &&
+      !loc.search &&
+      last.search === loc.search
+    ) {
+      window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+    }
+    return () => {
+      map.set(loc.key, window.scrollY);
+      if (map.size > 80) map.delete(map.keys().next().value!);
+    };
+  }, [loc, action]);
   useEffect(() => {
-    window.scrollTo(0, 0);
     const title =
       g?.title ||
       pages[loc.pathname]?.[0] ||
@@ -226,7 +280,14 @@ function Shell() {
           ? "Storage unavailable · Changes may reset"
           : "Preview · Sample games only · No live bookings or payments"}
       </div>
-      <main id="main" tabIndex={-1}>
+      <main key={loc.pathname} id="main" tabIndex={-1}>
+        <div className="kc-lanes" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
         <Boundary key={loc.pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -303,7 +364,26 @@ function Shell() {
       </main>
       <footer>
         <div className="kc-wrap">
-          <Logo />
+          <div className="kc-line kc-finish">
+            <Logo />
+            <button
+              className="kc-up"
+              onClick={() => {
+                document
+                  .querySelector<HTMLElement>("header .kc-logo")
+                  ?.focus({ preventScroll: true });
+                window.scrollTo({
+                  top: 0,
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "instant"
+                    : "smooth",
+                });
+              }}
+            >
+              Back to top <ArrowUp size={18} />
+            </button>
+          </div>
           <Links />
           <div className="kc-line">
             <span>© 2026 KhelClan</span>
