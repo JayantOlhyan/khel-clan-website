@@ -17,6 +17,7 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import {
+  ChevronDown,
   Menu,
   X,
   Plus,
@@ -117,6 +118,109 @@ function Links({ compact = false }: { compact?: boolean }) {
     </div>
   );
 }
+const discovery = [
+  ["sports", "Sports", "Browse games by sport"],
+  ["events", "Events", "See what's on locally"],
+  ["tournaments", "Tournaments", "Find competitive fixtures"],
+  ["players", "Players", "Meet potential teammates"],
+  ["coaches", "Coaches", "Find someone to train with"],
+  ["academies", "Academies", "Explore training programmes"],
+];
+
+function ServicesMenu({ closeDirectory }: { closeDirectory: () => void }) {
+  const [visible, setVisible] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const location = useLocation();
+  useEffect(() => {
+    setVisible(false);
+    return () => window.clearTimeout(timer.current);
+  }, [location]);
+  useEffect(() => {
+    if (!visible) return;
+    function outside(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setVisible(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (root.current?.contains(document.activeElement))
+          trigger.current?.focus();
+        setVisible(false);
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [visible]);
+  return (
+    <div
+      className="kc-discover"
+      ref={root}
+      onPointerEnter={(e) => {
+        window.clearTimeout(timer.current);
+        if (e.pointerType === "mouse" && !visible)
+          timer.current = window.setTimeout(() => {
+            closeDirectory();
+            setVisible(true);
+          }, 140);
+      }}
+      onPointerLeave={() => {
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => {
+          if (!root.current?.contains(document.activeElement))
+            setVisible(false);
+        }, 180);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setVisible(false);
+      }}
+    >
+      <button
+        type="button"
+        ref={trigger}
+        aria-expanded={visible}
+        aria-controls="kc-services"
+        onClick={() => {
+          window.clearTimeout(timer.current);
+          closeDirectory();
+          setVisible(!visible);
+        }}
+      >
+        Services <ChevronDown aria-hidden="true" />
+      </button>
+      <div id="kc-services" hidden={!visible}>
+        <div className="kc-options">
+          <div className="kc-choice">
+            {discovery.map(([path, title, detail], i) => (
+              <Link key={path} to={"/" + path}>
+                <span aria-hidden="true">0{i + 1}</span>
+                <div>
+                  {title}
+                  <small>{detail}</small>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <Link className="kc-pickup" to="/games">
+            <span>PLAY NEAR YOU</span>
+            <strong>
+              Find a game <ArrowUpRight aria-hidden="true" />
+            </strong>
+          </Link>
+        </div>
+        <div className="kc-more">
+          <Link to="/#services">All services →</Link>
+          <Link to="/how-it-works">How it works →</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Logo() {
   return (
     <Link className="kc-logo" to="/" aria-label="KhelClan home">
@@ -299,8 +403,8 @@ function Shell() {
       <header>
         <div className="kc-wrap kc-nav">
           <Logo />
-          <nav>
-            <Link to="/#services">Services</Link>
+          <nav aria-label="Main">
+            <ServicesMenu closeDirectory={() => setOpen(false)} />
             <Link to="/regions">Regions</Link>
             {["Games", "Groups", "Venues"].map((x) => (
               <NavLink key={x} to={"/" + x.toLowerCase()}>
@@ -330,6 +434,10 @@ function Shell() {
         {open && (
           <div className="kc-menu">
             <div className="kc-wrap">
+              <Link className="kc-quick" to="/games">
+                Find a game <ArrowUpRight />
+              </Link>
+              <Links compact />
               <Links />
             </div>
           </div>
