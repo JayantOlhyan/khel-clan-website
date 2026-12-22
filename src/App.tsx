@@ -129,6 +129,7 @@ const discovery = [
 
 function ServicesMenu({ closeDirectory }: { closeDirectory: () => void }) {
   const [visible, setVisible] = useState(false);
+  const hoverOnly = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -164,6 +165,7 @@ function ServicesMenu({ closeDirectory }: { closeDirectory: () => void }) {
         window.clearTimeout(timer.current);
         if (e.pointerType === "mouse" && !visible)
           timer.current = window.setTimeout(() => {
+            hoverOnly.current = true;
             closeDirectory();
             setVisible(true);
           }, 140);
@@ -187,7 +189,8 @@ function ServicesMenu({ closeDirectory }: { closeDirectory: () => void }) {
         onClick={() => {
           window.clearTimeout(timer.current);
           closeDirectory();
-          setVisible(!visible);
+          setVisible(!visible || hoverOnly.current);
+          hoverOnly.current = false;
         }}
       >
         Services <ChevronDown aria-hidden="true" />
